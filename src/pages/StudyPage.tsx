@@ -1,33 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { flashcards } from '../data/flashcards';
-import type { Category } from '../data/flashcards';
+import { filterCardsByCategory, isValidCategory } from '../utils/flashcardUtils';
+import { ROUTES } from '../constants/routes';
 import Flashcard from '../components/Flashcard';
+import './StudyPage.css';
 
+/**
+ * Study page component - Displays flashcards for a selected category
+ * Allows users to navigate through cards and study Spanish vocabulary
+ */
 const StudyPage: React.FC = () => {
-  const { category } = useParams<{ category: string }>();
+  const { category: categoryParam } = useParams<{ category: string }>();
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Filter cards by category
-  const cards = flashcards.filter((card) => card.category === category as Category);
+  // Validate and filter cards by category
+  const category = categoryParam && isValidCategory(categoryParam) ? categoryParam : null;
+  const cards = category ? filterCardsByCategory(flashcards, category) : [];
 
-  if (cards.length === 0) {
+  // Reset index when category changes
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [category]);
+
+  // Handle invalid category
+  if (!category || cards.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <h2>No cards found for category: {category}</h2>
-        <Link to="/study">Back to Categories</Link>
+      <div className="study-page error-state">
+        <h2>No cards found for category: {categoryParam || 'unknown'}</h2>
+        <Link to={ROUTES.STUDY} className="back-link">
+          Back to Categories
+        </Link>
       </div>
     );
   }
 
   const currentCard = cards[currentIndex];
 
+  /**
+   * Handles navigation to the next card
+   */
   const handleNext = () => {
     if (currentIndex < cards.length - 1) {
       setCurrentIndex(currentIndex + 1);
     }
   };
 
+  /**
+   * Handles navigation to the previous card
+   */
   const handlePrev = () => {
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
@@ -35,17 +56,19 @@ const StudyPage: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1>Study: {category?.toUpperCase()}</h1>
-      <p>Card {currentIndex + 1} of {cards.length}</p>
-      
-      <Flashcard 
-        key={currentCard.id} // Add key to force re-render on card change to reset flip state
-        spanish={currentCard.spanish} 
-        english={currentCard.english} 
+    <div className="study-page">
+      <h1>Study: {category.toUpperCase()}</h1>
+      <p className="card-counter">
+        Card {currentIndex + 1} of {cards.length}
+      </p>
+
+      <Flashcard
+        key={currentCard.id}
+        spanish={currentCard.spanish}
+        english={currentCard.english}
       />
 
-      <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+      <div className="navigation-buttons">
         <button onClick={handlePrev} disabled={currentIndex === 0}>
           Previous
         </button>
@@ -54,8 +77,10 @@ const StudyPage: React.FC = () => {
         </button>
       </div>
 
-      <div style={{ marginTop: '2rem' }}>
-        <Link to="/study">Back to Categories</Link>
+      <div className="back-section">
+        <Link to={ROUTES.STUDY} className="back-link">
+          Back to Categories
+        </Link>
       </div>
     </div>
   );

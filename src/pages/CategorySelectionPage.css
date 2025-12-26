@@ -1,0 +1,43 @@
+.category-selection {
+  padding: 2rem;
+  text-align: center;
+}
+
+.category-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.category-button {
+  text-transform: capitalize;
+  padding: 1rem 2rem;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  border: 1px solid #646cff;
+  background-color: #646cff;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+.category-button:hover {
+  background-color: #535bf2;
+}
+
+.back-button {
+  margin-top: 2rem;
+  padding: 0.6em 1.2em;
+  background: transparent;
+  border: 1px solid #666;
+  color: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+.back-button:hover {
+  border-color: #646cff;
+}
+

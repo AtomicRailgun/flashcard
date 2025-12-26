@@ -1,37 +1,61 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { Category } from '../data/flashcards';
+import { flashcards } from '../data/flashcards';
+import { ROUTES, MODES } from '../constants/routes';
+import { getAvailableCategories } from '../utils/flashcardUtils';
+import './CategorySelectionPage.css';
 
+/**
+ * Category selection page component
+ * Allows users to select a category (animals, food, verbs) for study or quiz mode
+ * The mode is determined by the current route path
+ */
 const CategorySelectionPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const mode = location.pathname.includes('quiz') ? 'quiz' : 'study';
+  
+  // Determine mode based on current path
+  const mode = location.pathname.includes(MODES.QUIZ) ? MODES.QUIZ : MODES.STUDY;
+  
+  // Get available categories from flashcards data
+  const categories = getAvailableCategories(flashcards);
 
-  const categories: Category[] = ['animals', 'food', 'verbs'];
-
+  /**
+   * Handles category selection and navigates to the appropriate study/quiz page
+   * @param category - Selected category
+   */
   const handleCategoryClick = (category: Category) => {
-    navigate(`/${mode}/${category}`);
+    if (mode === MODES.QUIZ) {
+      navigate(ROUTES.QUIZ_CATEGORY(category));
+    } else {
+      navigate(ROUTES.STUDY_CATEGORY(category));
+    }
+  };
+
+  /**
+   * Handles navigation back to home page
+   */
+  const handleBackToHome = () => {
+    navigate(ROUTES.HOME);
   };
 
   return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
+    <div className="category-selection">
       <h1>Select a Category</h1>
       <p>Choose a topic to {mode}:</p>
-      <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem' }}>
+      <div className="category-buttons">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => handleCategoryClick(category)}
-            style={{ textTransform: 'capitalize', padding: '1rem 2rem', fontSize: '1.2rem' }}
+            className="category-button"
           >
             {category}
           </button>
         ))}
       </div>
-      <button 
-        onClick={() => navigate('/')}
-        style={{ marginTop: '2rem', background: 'transparent', border: '1px solid #666' }}
-      >
+      <button onClick={handleBackToHome} className="back-button">
         Back to Home
       </button>
     </div>
@@ -39,4 +63,3 @@ const CategorySelectionPage: React.FC = () => {
 };
 
 export default CategorySelectionPage;
-
